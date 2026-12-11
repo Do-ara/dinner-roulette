@@ -1,244 +1,720 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>오늘 저녁 뭐 먹지?</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<title>🍽️ 오늘 저녁 뭐 먹지?</title>
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #fff4e8;
-      font-family: Arial, sans-serif;
-      text-align: center;
-      color: #333;
-    }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    .container {
-      width: 100%;
-      max-width: 500px;
-      padding: 25px;
-    }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #fff8f2;
+  font-family: Arial, sans-serif;
+  color: #344054;
+  text-align: center;
+}
 
-    h1 {
-      font-size: 30px;
-      margin-bottom: 10px;
-    }
+.container {
+  max-width: 600px;
+  margin: auto;
+  padding: 30px 16px;
+}
 
-    p {
-      color: #777;
-    }
+h1 {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
 
-    .wheel-container {
-      position: relative;
-      width: 100%;
-      max-width: 350px;
-      margin: 35px auto;
-    }
+.subtitle {
+  color: #777;
+  font-size: 15px;
+}
 
-    canvas {
-      width: 100%;
-      display: block;
-    }
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
 
-    .pointer {
-      position: absolute;
-      top: -20px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 35px;
-      color: #ff6347;
-      z-index: 10;
-    }
+select {
+  padding: 10px 15px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background: white;
+  font-size: 16px;
+}
 
-    button {
-      padding: 15px 40px;
-      font-size: 20px;
-      background: #ff6347;
-      color: white;
-      border: none;
-      border-radius: 30px;
-      cursor: pointer;
-      font-weight: bold;
-    }
+.wheel-container {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  margin: 30px auto;
+}
 
-    button:hover {
-      background: #e5533d;
-    }
+canvas {
+  width: 100%;
+  display: block;
+}
 
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+.pointer {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 38px;
+  color: #e47779;
+  z-index: 2;
+}
 
-    #result {
-      margin-top: 25px;
-      font-size: 24px;
-      font-weight: bold;
-      color: #ff6347;
-      min-height: 35px;
-    }
-  </style>
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  background: #e98582;
+  color: white;
+}
+
+button:hover {
+  filter: brightness(0.95);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #6e9eaa;
+}
+
+.entry {
+  background: #f1f5f6;
+  padding: 20px;
+  border-radius: 15px;
+  margin-top: 20px;
+}
+
+.entry[hidden] {
+  display: none;
+}
+
+.input-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.input-grid input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.result {
+  font-size: 23px;
+  font-weight: bold;
+  color: #d65c64;
+  margin-top: 25px;
+  min-height: 40px;
+}
+
+.error {
+  color: #c0392b;
+  font-size: 14px;
+}
+
+.sound-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 400px) {
+  h1 {
+    font-size: 25px;
+  }
+
+  button {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <div class="container">
+<div class="container">
 
-    <h1>🍽️ 오늘 저녁 뭐 먹지?</h1>
+  <h1>🍽️ 오늘 저녁 뭐 먹지?</h1>
 
-    <p>고민하지 말고 룰렛을 돌려보세요!</p>
+  <p class="subtitle">
+    메뉴를 정하고 행운의 룰렛을 돌려보세요!
+  </p>
 
-    <div class="wheel-container">
-      <div class="pointer">▼</div>
-      <canvas id="wheel" width="400" height="400"></canvas>
-    </div>
+  <div class="controls">
 
-    <button id="spinButton" onclick="spin()">
-      🎲 룰렛 돌리기!
-    </button>
+    <label for="count">
+      🎡 룰렛 칸 수
+    </label>
 
-    <div id="result" aria-live="polite">
-      오늘의 저녁 메뉴는?
-    </div>
+    <select id="count"></select>
+
+    <label class="sound-label">
+      <input type="checkbox" id="sound" checked>
+      🔊 효과음
+    </label>
 
   </div>
 
-  <script>
-    const canvas = document.getElementById("wheel");
-    const ctx = canvas.getContext("2d");
+  <div class="wheel-container">
 
-    const menus = [
-      "피자",
-      "치킨",
-      "탕수육",
-      "햄버거",
-      "라면",
-      "감자탕"
-    ];
+    <div class="pointer">▼</div>
 
-    const colors = [
-      "#FFB3BA",
-      "#FFDFBA",
-      "#FFFFBA",
-      "#BAFFC9",
-      "#BAE1FF",
-      "#D9BAFF"
-    ];
+    <canvas
+      id="wheel"
+      width="800"
+      height="800">
+    </canvas>
 
-    const slice = (2 * Math.PI) / menus.length;
+  </div>
 
-    let angle = 0;
-    let spinning = false;
+  <div class="controls">
 
-    function drawWheel() {
-      ctx.clearRect(0, 0, 400, 400);
+    <button
+      class="secondary"
+      id="manualButton"
+      onclick="openManual()">
+      ✏️ 메뉴 직접 등록
+    </button>
 
-      for (let i = 0; i < menus.length; i++) {
-        const start = angle + i * slice;
+    <button
+      class="secondary"
+      id="autoButton"
+      onclick="autoRecommend()">
+      🎲 메뉴 자동 추천
+    </button>
 
-        ctx.beginPath();
-        ctx.moveTo(200, 200);
-        ctx.arc(200, 200, 190, start, start + slice);
-        ctx.closePath();
+  </div>
 
-        ctx.fillStyle = colors[i];
-        ctx.fill();
+  <div class="entry" id="entry" hidden>
 
-        ctx.strokeStyle = "white";
-        ctx.lineWidth = 3;
-        ctx.stroke();
+    <h3 id="entryTitle">메뉴 입력</h3>
 
-        ctx.save();
-        ctx.translate(200, 200);
-        ctx.rotate(start + slice / 2);
+    <div class="input-grid" id="inputs"></div>
 
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#333";
-        ctx.font = "bold 20px Arial";
+    <p class="error" id="error"></p>
 
-        ctx.fillText(menus[i], 120, 7);
+    <button id="saveButton" onclick="saveMenus()">
+      ✅ 메뉴 등록 완료
+    </button>
 
-        ctx.restore();
+  </div>
+
+  <div class="controls">
+
+    <button
+      id="spinButton"
+      onclick="spin()"
+      disabled>
+      🎡 룰렛 돌리기!
+    </button>
+
+  </div>
+
+  <div
+    class="result"
+    id="result"
+    aria-live="polite">
+    먼저 메뉴를 등록하거나 자동 추천받아 주세요!
+  </div>
+
+</div>
+
+<script>
+
+// ==========================
+// 음식 추천 목록
+// ==========================
+
+const foodPool = [
+  "피자", "치킨", "탕수육", "햄버거",
+  "라면", "감자탕", "김치찌개",
+  "된장찌개", "제육볶음", "비빔밥",
+  "불고기", "삼겹살", "순두부찌개",
+  "부대찌개", "칼국수", "냉면",
+  "김밥", "떡볶이", "돈가스",
+  "우동", "초밥", "규동",
+  "라멘", "카레", "파스타",
+  "리조또", "스테이크", "샌드위치",
+  "쌀국수", "분짜", "마라탕",
+  "짜장면", "짬뽕", "볶음밥",
+  "잡채밥", "오므라이스",
+  "샤브샤브", "닭갈비",
+  "닭볶음탕", "설렁탕",
+  "갈비탕", "감자전",
+  "보쌈", "족발", "곱창",
+  "쭈꾸미볶음", "연어덮밥",
+  "콩나물국밥", "순대국밥",
+  "토스트", "만두", "수제비",
+  "국수", "오징어볶음",
+  "해물찜", "갈비찜",
+  "찜닭", "회덮밥",
+  "소고기국밥", "떡국"
+];
+
+// ==========================
+// 파스텔 색상
+// ==========================
+
+const colors = [
+  "#FFD6DB",
+  "#FFE0C2",
+  "#FFF0BA",
+  "#DDF4C8",
+  "#C9F1E4",
+  "#CBE9F9",
+  "#D9D9FA",
+  "#F0D5F5",
+  "#F8D7E7",
+  "#D9F0D9"
+];
+
+// ==========================
+// 기본 설정
+// ==========================
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+
+const countSelect = document.getElementById("count");
+const spinButton = document.getElementById("spinButton");
+const result = document.getElementById("result");
+
+let count = 6;
+let menus = null;
+let angle = 0;
+let spinning = false;
+let audioContext = null;
+
+const TWO_PI = Math.PI * 2;
+
+// ==========================
+// 칸 수 선택
+// ==========================
+
+for (let i = 2; i <= 10; i++) {
+  const option = document.createElement("option");
+
+  option.value = i;
+  option.textContent = i + "칸";
+
+  if (i === 6) {
+    option.selected = true;
+  }
+
+  countSelect.appendChild(option);
+}
+
+countSelect.addEventListener("change", function() {
+  if (spinning) return;
+
+  count = Number(this.value);
+  resetWheel();
+});
+
+// ==========================
+// 효과음
+// ==========================
+
+function playTone(frequency, duration = 0.07, volume = 0.03) {
+
+  if (!document.getElementById("sound").checked) {
+    return;
+  }
+
+  try {
+
+    const AudioClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioClass) return;
+
+    if (!audioContext) {
+      audioContext = new AudioClass();
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    const now = audioContext.currentTime;
+
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(frequency, now);
+
+    gain.gain.setValueAtTime(volume, now);
+
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      now + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start(now);
+    oscillator.stop(now + duration);
+
+  } catch (error) {
+    console.log("효과음 재생 불가");
+  }
+}
+
+// ==========================
+// 룰렛 그리기
+// ==========================
+
+function drawWheel() {
+
+  ctx.clearRect(0, 0, 800, 800);
+
+  const slice = TWO_PI / count;
+
+  for (let i = 0; i < count; i++) {
+
+    const start = angle - Math.PI / 2 + i * slice;
+
+    ctx.beginPath();
+    ctx.moveTo(400, 400);
+
+    ctx.arc(
+      400,
+      400,
+      375,
+      start,
+      start + slice
+    );
+
+    ctx.closePath();
+
+    ctx.fillStyle = colors[i];
+    ctx.fill();
+
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    if (menus) {
+
+      ctx.save();
+
+      ctx.translate(400, 400);
+      ctx.rotate(start + slice / 2);
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      ctx.fillStyle = "#344054";
+
+      let fontSize = 35;
+
+      if (count >= 9) {
+        fontSize = 23;
+      } else if (count >= 7) {
+        fontSize = 28;
       }
 
-      ctx.beginPath();
-      ctx.arc(200, 200, 20, 0, 2 * Math.PI);
-      ctx.fillStyle = "white";
-      ctx.fill();
+      ctx.font = "bold " + fontSize + "px Arial";
+
+      ctx.fillText(
+        menus[i],
+        245,
+        0,
+        count >= 9 ? 140 : 190
+      );
+
+      ctx.restore();
     }
+  }
+
+  ctx.beginPath();
+  ctx.arc(400, 400, 34, 0, TWO_PI);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fill();
+}
+
+// ==========================
+// 메뉴 입력창 만들기
+// ==========================
+
+function createInputs() {
+
+  const container = document.getElementById("inputs");
+
+  container.innerHTML = "";
+
+  document.getElementById("entryTitle").textContent =
+    "원하는 메뉴 " + count + "개 입력";
+
+  for (let i = 0; i < count; i++) {
+
+    const input = document.createElement("input");
+
+    input.type = "text";
+    input.maxLength = 20;
+    input.placeholder = (i + 1) + "번 메뉴";
+    input.setAttribute(
+      "aria-label",
+      (i + 1) + "번 메뉴"
+    );
+
+    container.appendChild(input);
+  }
+}
+
+// ==========================
+// 직접 등록
+// ==========================
+
+function openManual() {
+
+  if (spinning) return;
+
+  const entry = document.getElementById("entry");
+
+  entry.hidden = !entry.hidden;
+
+  if (!entry.hidden) {
+    createInputs();
+    entry.querySelector("input").focus();
+  }
+}
+
+function saveMenus() {
+
+  if (spinning) return;
+
+  const inputs = document.querySelectorAll("#inputs input");
+
+  const list = Array.from(inputs).map(
+    input => input.value.trim()
+  );
+
+  const error = document.getElementById("error");
+
+  if (list.some(menu => menu === "")) {
+    error.textContent = "모든 메뉴를 입력해 주세요!";
+    return;
+  }
+
+  if (new Set(list).size !== count) {
+    error.textContent = "중복되지 않는 메뉴를 입력해 주세요!";
+    return;
+  }
+
+  applyMenus(list);
+
+  result.textContent =
+    "✅ 메뉴 " + count + "개 등록 완료!";
+}
+
+// ==========================
+// 자동 추천
+// ==========================
+
+function autoRecommend() {
+
+  if (spinning) return;
+
+  const shuffled = [...foodPool];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [shuffled[i], shuffled[j]] =
+      [shuffled[j], shuffled[i]];
+  }
+
+  applyMenus(shuffled.slice(0, count));
+
+  result.textContent =
+    "✨ 새로운 메뉴 " + count + "개를 추천했어요!";
+}
+
+// ==========================
+// 메뉴 적용
+// ==========================
+
+function applyMenus(list) {
+
+  menus = list;
+  angle = 0;
+
+  document.getElementById("entry").hidden = true;
+  document.getElementById("error").textContent = "";
+
+  spinButton.disabled = false;
+
+  drawWheel();
+}
+
+// ==========================
+// 룰렛 초기화
+// ==========================
+
+function resetWheel() {
+
+  menus = null;
+  angle = 0;
+
+  spinButton.disabled = true;
+
+  document.getElementById("entry").hidden = true;
+
+  result.textContent =
+    "먼저 메뉴를 등록하거나 자동 추천받아 주세요!";
+
+  createInputs();
+  drawWheel();
+}
+
+// ==========================
+// 룰렛 회전
+// ==========================
+
+function spin() {
+
+  if (spinning || !menus) return;
+
+  spinning = true;
+
+  spinButton.disabled = true;
+
+  document.getElementById("manualButton").disabled = true;
+  document.getElementById("autoButton").disabled = true;
+  document.getElementById("saveButton").disabled = true;
+
+  countSelect.disabled = true;
+
+  result.textContent = "🎡 룰렛이 돌아갑니다!";
+
+  playTone(520, 0.12);
+
+  const slice = TWO_PI / count;
+
+  // 모든 메뉴가 동일한 확률로 선택됨
+  const selected = Math.floor(Math.random() * count);
+
+  const current =
+    ((angle % TWO_PI) + TWO_PI) % TWO_PI;
+
+  const desired =
+    ((-(selected + 0.5) * slice) % TWO_PI + TWO_PI)
+    % TWO_PI;
+
+  const extra =
+    ((desired - current + TWO_PI) % TWO_PI);
+
+  const totalRotation = TWO_PI * 5 + extra;
+
+  const startAngle = angle;
+  const startTime = performance.now();
+  const duration = 4200;
+
+  let lastTick = -1;
+
+  function animate(now) {
+
+    const progress = Math.min(
+      (now - startTime) / duration,
+      1
+    );
+
+    const ease = 1 - Math.pow(1 - progress, 4);
+
+    angle = startAngle + totalRotation * ease;
 
     drawWheel();
 
-    function spin() {
-      if (spinning) return;
+    // 회전 효과음
+    const tick = Math.floor(
+      (angle - startAngle) / slice
+    );
 
-      spinning = true;
+    if (tick !== lastTick) {
+      lastTick = tick;
 
-      const button = document.getElementById("spinButton");
-      const result = document.getElementById("result");
-
-      button.disabled = true;
-      result.textContent = "🎡 룰렛이 돌아갑니다!";
-
-      const selected = Math.floor(Math.random() * menus.length);
-
-      const current = ((angle % (2 * Math.PI)) + 2 * Math.PI)
-        % (2 * Math.PI);
-
-      const target = (
-        -Math.PI / 2 - (selected + 0.5) * slice
-        + 4 * Math.PI
-      ) % (2 * Math.PI);
-
-      const extra = (
-        (target - current + 2 * Math.PI)
-        % (2 * Math.PI)
-      );
-
-      const totalRotation = 2 * Math.PI * 5 + extra;
-
-      const startAngle = angle;
-      const duration = 4000;
-      const startTime = performance.now();
-
-      function animate(now) {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-
-        const ease = 1 - Math.pow(1 - progress, 4);
-
-        angle = startAngle + totalRotation * ease;
-
-        drawWheel();
-
-        if (progress < 1) {
-          requestAnimationFrame(animate);
-        } else {
-          angle = (angle % (2 * Math.PI) + 2 * Math.PI)
-            % (2 * Math.PI);
-
-          drawWheel();
-
-          result.textContent =
-            "🎉 오늘 저녁은 " + menus[selected] + "!";
-
-          button.disabled = false;
-          spinning = false;
-        }
+      if (progress < 0.95) {
+        playTone(650, 0.035, 0.015);
       }
+    }
+
+    if (progress < 1) {
 
       requestAnimationFrame(animate);
+
+    } else {
+
+      angle =
+        ((angle % TWO_PI) + TWO_PI) % TWO_PI;
+
+      drawWheel();
+
+      result.textContent =
+        "🎉 오늘 저녁은 " + menus[selected] + "!";
+
+      // 당첨 효과음
+      playTone(660, 0.18, 0.055);
+
+      setTimeout(function() {
+        playTone(880, 0.25, 0.055);
+      }, 170);
+
+      spinning = false;
+
+      spinButton.disabled = false;
+
+      document.getElementById("manualButton").disabled = false;
+      document.getElementById("autoButton").disabled = false;
+      document.getElementById("saveButton").disabled = false;
+
+      countSelect.disabled = false;
     }
-  </script>
+  }
+
+  requestAnimationFrame(animate);
+}
+
+// ==========================
+// 최초 실행
+// ==========================
+
+createInputs();
+drawWheel();
+
+</script>
 
 </body>
 </html>
