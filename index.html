@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>오늘 저녁 뭐 먹지?</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #fff4e8;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      color: #333;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      padding: 25px;
+    }
+
+    h1 {
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #777;
+    }
+
+    .wheel-container {
+      position: relative;
+      width: 100%;
+      max-width: 350px;
+      margin: 35px auto;
+    }
+
+    canvas {
+      width: 100%;
+      display: block;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 35px;
+      color: #ff6347;
+      z-index: 10;
+    }
+
+    button {
+      padding: 15px 40px;
+      font-size: 20px;
+      background: #ff6347;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #e5533d;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #result {
+      margin-top: 25px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #ff6347;
+      min-height: 35px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>🍽️ 오늘 저녁 뭐 먹지?</h1>
+
+    <p>고민하지 말고 룰렛을 돌려보세요!</p>
+
+    <div class="wheel-container">
+      <div class="pointer">▼</div>
+      <canvas id="wheel" width="400" height="400"></canvas>
+    </div>
+
+    <button id="spinButton" onclick="spin()">
+      🎲 룰렛 돌리기!
+    </button>
+
+    <div id="result" aria-live="polite">
+      오늘의 저녁 메뉴는?
+    </div>
+
+  </div>
+
+  <script>
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+
+    const menus = [
+      "피자",
+      "치킨",
+      "탕수육",
+      "햄버거",
+      "라면",
+      "감자탕"
+    ];
+
+    const colors = [
+      "#FFB3BA",
+      "#FFDFBA",
+      "#FFFFBA",
+      "#BAFFC9",
+      "#BAE1FF",
+      "#D9BAFF"
+    ];
+
+    const slice = (2 * Math.PI) / menus.length;
+
+    let angle = 0;
+    let spinning = false;
+
+    function drawWheel() {
+      ctx.clearRect(0, 0, 400, 400);
+
+      for (let i = 0; i < menus.length; i++) {
+        const start = angle + i * slice;
+
+        ctx.beginPath();
+        ctx.moveTo(200, 200);
+        ctx.arc(200, 200, 190, start, start + slice);
+        ctx.closePath();
+
+        ctx.fillStyle = colors[i];
+        ctx.fill();
+
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(200, 200);
+        ctx.rotate(start + slice / 2);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#333";
+        ctx.font = "bold 20px Arial";
+
+        ctx.fillText(menus[i], 120, 7);
+
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(200, 200, 20, 0, 2 * Math.PI);
+      ctx.fillStyle = "white";
+      ctx.fill();
+    }
+
+    drawWheel();
+
+    function spin() {
+      if (spinning) return;
+
+      spinning = true;
+
+      const button = document.getElementById("spinButton");
+      const result = document.getElementById("result");
+
+      button.disabled = true;
+      result.textContent = "🎡 룰렛이 돌아갑니다!";
+
+      const selected = Math.floor(Math.random() * menus.length);
+
+      const current = ((angle % (2 * Math.PI)) + 2 * Math.PI)
+        % (2 * Math.PI);
+
+      const target = (
+        -Math.PI / 2 - (selected + 0.5) * slice
+        + 4 * Math.PI
+      ) % (2 * Math.PI);
+
+      const extra = (
+        (target - current + 2 * Math.PI)
+        % (2 * Math.PI)
+      );
+
+      const totalRotation = 2 * Math.PI * 5 + extra;
+
+      const startAngle = angle;
+      const duration = 4000;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        const ease = 1 - Math.pow(1 - progress, 4);
+
+        angle = startAngle + totalRotation * ease;
+
+        drawWheel();
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          angle = (angle % (2 * Math.PI) + 2 * Math.PI)
+            % (2 * Math.PI);
+
+          drawWheel();
+
+          result.textContent =
+            "🎉 오늘 저녁은 " + menus[selected] + "!";
+
+          button.disabled = false;
+          spinning = false;
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+  </script>
+
+</body>
+</html>
