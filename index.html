@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>🍽️ 오늘 저녁 뭐 먹지?</title>
+<title>오늘 저녁 뭐 먹지? | 저녁 메뉴 룰렛</title>
 
 <style>
 * {
@@ -13,17 +13,20 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
-  background: #fff8f2;
-  font-family: Arial, sans-serif;
+  background: #fff8f4;
+  font-family: Arial, "Malgun Gothic", sans-serif;
   color: #344054;
-  text-align: center;
 }
 
 .container {
-  max-width: 600px;
+  max-width: 650px;
   margin: auto;
-  padding: 30px 16px;
+  padding: 25px 16px 50px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 25px;
 }
 
 h1 {
@@ -32,36 +35,93 @@ h1 {
 }
 
 .subtitle {
-  color: #777;
-  font-size: 15px;
+  color: #667085;
+  font-size: 14px;
+}
+
+.card {
+  background: white;
+  border-radius: 20px;
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.045);
+}
+
+h2 {
+  font-size: 19px;
+  margin-top: 0;
 }
 
 .controls {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 20px 0;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+select,
+input[type="number"],
+input[type="text"] {
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: white;
+  color: #344054;
+  font-size: 15px;
 }
 
 select {
-  padding: 10px 15px;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  background: white;
-  font-size: 16px;
+  min-width: 85px;
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 17px;
+  background: #d86d78;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.secondary {
+  background: #548a98;
+}
+
+.small-button {
+  padding: 9px 12px;
+  font-size: 13px;
 }
 
 .wheel-container {
   position: relative;
-  width: 100%;
-  max-width: 380px;
+  max-width: 390px;
   margin: 30px auto;
 }
 
 canvas {
   width: 100%;
+  height: auto;
   display: block;
 }
 
@@ -71,88 +131,166 @@ canvas {
   left: 50%;
   transform: translateX(-50%);
   font-size: 38px;
-  color: #e47779;
+  color: #d65c64;
   z-index: 2;
 }
 
-button {
-  border: none;
-  border-radius: 12px;
-  padding: 14px 20px;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-  background: #e98582;
-  color: white;
-}
-
-button:hover {
-  filter: brightness(0.95);
-}
-
-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.secondary {
-  background: #6e9eaa;
-}
-
-.entry {
-  background: #f1f5f6;
-  padding: 20px;
-  border-radius: 15px;
-  margin-top: 20px;
-}
-
-.entry[hidden] {
-  display: none;
-}
-
-.input-grid {
+.menu-inputs {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin: 15px 0;
 }
 
-.input-grid input {
+.menu-inputs input {
   width: 100%;
   min-width: 0;
-  padding: 12px;
-  border: 1px solid #ccc;
+}
+
+.menu-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #f5f7fa;
+  padding: 11px;
   border-radius: 10px;
-  font-size: 14px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.menu-item span {
+  overflow-wrap: anywhere;
+}
+
+.menu-item.excluded {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.menu-item input {
+  accent-color: #d86d78;
 }
 
 .result {
+  text-align: center;
   font-size: 23px;
   font-weight: bold;
-  color: #d65c64;
-  margin-top: 25px;
-  min-height: 40px;
+  color: #c34f61;
+  margin: 22px 0;
+  min-height: 35px;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .error {
-  color: #c0392b;
-  font-size: 14px;
+  color: #b42318;
+  font-size: 13px;
 }
 
-.sound-label {
+.map-buttons {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 15px;
 }
 
-@media (max-width: 400px) {
+.map-link {
+  display: inline-block;
+  text-decoration: none;
+  background: #548a98;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.map-link.naver {
+  background: #16843b;
+}
+
+.map-link.google {
+  background: #4678c8;
+}
+
+.history-list {
+  list-style: none;
+  padding: 0;
+  margin: 15px 0;
+}
+
+.history-list li {
+  padding: 12px;
+  background: #f6f8fa;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.calculator {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.calculator label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.calculator input {
+  width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+}
+
+.calc-result {
+  text-align: center;
+  background: #fff1e7;
+  padding: 18px;
+  border-radius: 12px;
+  margin-top: 18px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.center {
+  text-align: center;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 420px) {
   h1 {
     font-size: 25px;
   }
 
-  button {
-    padding: 12px 14px;
-    font-size: 14px;
+  .card {
+    padding: 16px;
+  }
+
+  .menu-list {
+    grid-template-columns: 1fr;
+  }
+
+  .result {
+    font-size: 20px;
   }
 }
 </style>
@@ -162,21 +300,25 @@ button:disabled {
 
 <div class="container">
 
+<header>
   <h1>🍽️ 오늘 저녁 뭐 먹지?</h1>
-
   <p class="subtitle">
-    메뉴를 정하고 행운의 룰렛을 돌려보세요!
+    메뉴 추천부터 맛집 검색, 비용 정산까지!
   </p>
+</header>
+
+<!-- 룰렛 -->
+<section class="card">
 
   <div class="controls">
 
     <label for="count">
-      🎡 룰렛 칸 수
+      <strong>🎡 룰렛 칸 수</strong>
     </label>
 
     <select id="count"></select>
 
-    <label class="sound-label">
+    <label>
       <input type="checkbox" id="sound" checked>
       🔊 효과음
     </label>
@@ -184,58 +326,72 @@ button:disabled {
   </div>
 
   <div class="wheel-container">
-
     <div class="pointer">▼</div>
 
     <canvas
       id="wheel"
       width="800"
-      height="800">
+      height="800"
+      role="img"
+      aria-label="저녁 메뉴 룰렛">
     </canvas>
-
   </div>
 
   <div class="controls">
 
     <button
+      type="button"
       class="secondary"
-      id="manualButton"
-      onclick="openManual()">
+      id="manualButton">
       ✏️ 메뉴 직접 등록
     </button>
 
     <button
+      type="button"
       class="secondary"
-      id="autoButton"
-      onclick="autoRecommend()">
+      id="autoButton">
       🎲 메뉴 자동 추천
     </button>
 
   </div>
 
-  <div class="entry" id="entry" hidden>
+  <!-- 직접 입력 -->
+  <div id="entry" hidden>
 
-    <h3 id="entryTitle">메뉴 입력</h3>
+    <h2 id="entryTitle">메뉴 입력</h2>
 
-    <div class="input-grid" id="inputs"></div>
+    <div class="menu-inputs" id="inputs"></div>
 
-    <p class="error" id="error"></p>
+    <p class="error" id="inputError" aria-live="polite"></p>
 
-    <button id="saveButton" onclick="saveMenus()">
-      ✅ 메뉴 등록 완료
-    </button>
+    <div class="center">
+      <button type="button" id="saveButton">
+        ✅ 메뉴 등록 완료
+      </button>
+    </div>
+
+  </div>
+
+  <!-- 메뉴 제외 -->
+  <div id="excludeSection" hidden>
+
+    <h2>🚫 이건 싫어!</h2>
+
+    <p class="hint">
+      먹고 싶지 않은 메뉴를 체크하세요.
+      체크한 음식은 당첨되지 않습니다.
+    </p>
+
+    <div class="menu-list" id="menuList"></div>
+
+    <p class="hint" id="remaining"></p>
 
   </div>
 
   <div class="controls">
-
-    <button
-      id="spinButton"
-      onclick="spin()"
-      disabled>
+    <button type="button" id="spinButton" disabled>
       🎡 룰렛 돌리기!
     </button>
-
   </div>
 
   <div
@@ -245,13 +401,120 @@ button:disabled {
     먼저 메뉴를 등록하거나 자동 추천받아 주세요!
   </div>
 
+</section>
+
+<!-- 지도 -->
+<section class="card" id="mapSection" hidden>
+
+  <h2>📍 광주 맛집 찾기</h2>
+
+  <p id="mapDescription" class="hint"></p>
+
+  <div class="map-buttons">
+
+    <a
+      id="naverMap"
+      class="map-link naver"
+      target="_blank"
+      rel="noopener noreferrer">
+      네이버 지도
+    </a>
+
+    <a
+      id="googleMap"
+      class="map-link google"
+      target="_blank"
+      rel="noopener noreferrer">
+      구글 지도
+    </a>
+
+  </div>
+
+  <p class="hint">
+    광주광역시를 기준으로 검색합니다.
+    실제 음식점 정보는 지도 서비스에서 확인하세요.
+  </p>
+
+</section>
+
+<!-- 최근 기록 -->
+<section class="card">
+
+  <h2>🕒 최근 당첨 결과</h2>
+
+  <p class="hint">
+    최근 5번의 결과를 이 브라우저에 저장합니다.
+  </p>
+
+  <ul class="history-list" id="historyList"></ul>
+
+  <button
+    type="button"
+    class="small-button secondary"
+    id="clearHistory">
+    기록 삭제
+  </button>
+
+</section>
+
+<!-- 계산기 -->
+<section class="card">
+
+  <h2>💰 식사 비용 1/n 계산기</h2>
+
+  <div class="calculator">
+
+    <label for="totalAmount">
+      총 식사 금액 (원)
+
+      <input
+        type="number"
+        id="totalAmount"
+        min="0"
+        step="1"
+        placeholder="예: 58000">
+    </label>
+
+    <label for="peopleCount">
+      식사 인원 (명)
+
+      <input
+        type="number"
+        id="peopleCount"
+        min="1"
+        step="1"
+        placeholder="예: 4">
+    </label>
+
+  </div>
+
+  <div class="controls">
+    <button type="button" id="calculateButton">
+      1/n 계산하기
+    </button>
+  </div>
+
+  <div
+    class="calc-result"
+    id="calcResult"
+    aria-live="polite">
+    금액과 인원을 입력해 주세요.
+  </div>
+
+</section>
+
+<footer class="center hint">
+  오늘 저녁도 맛있게 드세요! 🍕
+</footer>
+
 </div>
 
 <script>
+"use strict";
 
-// ==========================
-// 음식 추천 목록
-// ==========================
+// =====================================
+// 1. 음식 목록
+// =====================================
 
 const foodPool = [
   "피자", "치킨", "탕수육", "햄버거",
@@ -270,7 +533,7 @@ const foodPool = [
   "닭볶음탕", "설렁탕",
   "갈비탕", "감자전",
   "보쌈", "족발", "곱창",
-  "쭈꾸미볶음", "연어덮밥",
+  "주꾸미볶음", "연어덮밥",
   "콩나물국밥", "순대국밥",
   "토스트", "만두", "수제비",
   "국수", "오징어볶음",
@@ -279,9 +542,9 @@ const foodPool = [
   "소고기국밥", "떡국"
 ];
 
-// ==========================
-// 파스텔 색상
-// ==========================
+// =====================================
+// 2. 파스텔 색상
+// =====================================
 
 const colors = [
   "#FFD6DB",
@@ -296,33 +559,40 @@ const colors = [
   "#D9F0D9"
 ];
 
-// ==========================
-// 기본 설정
-// ==========================
+// =====================================
+// 3. 기본 설정
+// =====================================
 
-const canvas = document.getElementById("wheel");
+const $ = id => document.getElementById(id);
+
+const canvas = $("wheel");
 const ctx = canvas.getContext("2d");
 
-const countSelect = document.getElementById("count");
-const spinButton = document.getElementById("spinButton");
-const result = document.getElementById("result");
+const TWO_PI = Math.PI * 2;
+const HISTORY_KEY = "dinnerRouletteHistoryV2";
 
 let count = 6;
 let menus = null;
+let excluded = new Set();
+
 let angle = 0;
 let spinning = false;
 let audioContext = null;
 
-const TWO_PI = Math.PI * 2;
+let history = loadHistory();
 
-// ==========================
-// 칸 수 선택
-// ==========================
+const countSelect = $("count");
+const spinButton = $("spinButton");
+const result = $("result");
+
+// =====================================
+// 4. 룰렛 칸 수
+// =====================================
 
 for (let i = 2; i <= 10; i++) {
   const option = document.createElement("option");
 
-  option.value = i;
+  option.value = String(i);
   option.textContent = i + "칸";
 
   if (i === 6) {
@@ -332,76 +602,100 @@ for (let i = 2; i <= 10; i++) {
   countSelect.appendChild(option);
 }
 
-countSelect.addEventListener("change", function() {
+countSelect.addEventListener("change", () => {
   if (spinning) return;
 
-  count = Number(this.value);
+  count = Math.max(
+    2,
+    Math.min(10, Number(countSelect.value) || 6)
+  );
+
   resetWheel();
 });
 
-// ==========================
-// 효과음
-// ==========================
+// =====================================
+// 5. 효과음
+// =====================================
 
-function playTone(frequency, duration = 0.07, volume = 0.03) {
-
-  if (!document.getElementById("sound").checked) {
-    return;
-  }
+function getAudioContext() {
+  if (!$("sound").checked) return null;
 
   try {
-
     const AudioClass =
       window.AudioContext || window.webkitAudioContext;
 
-    if (!AudioClass) return;
+    if (!AudioClass) return null;
 
     if (!audioContext) {
       audioContext = new AudioClass();
     }
 
     if (audioContext.state === "suspended") {
-      audioContext.resume();
+      audioContext.resume().catch(() => {});
     }
 
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-
-    const now = audioContext.currentTime;
-
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(frequency, now);
-
-    gain.gain.setValueAtTime(volume, now);
-
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,
-      now + duration
-    );
-
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
-
-    oscillator.start(now);
-    oscillator.stop(now + duration);
-
-  } catch (error) {
-    console.log("효과음 재생 불가");
+    return audioContext;
+  } catch {
+    return null;
   }
 }
 
-// ==========================
-// 룰렛 그리기
-// ==========================
+function playTone(frequency, duration, volume = 0.035) {
+  const audio = getAudioContext();
+  if (!audio) return;
+
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+
+  const now = audio.currentTime;
+
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(frequency, now);
+
+  gain.gain.setValueAtTime(volume, now);
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    now + duration
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+
+  oscillator.start(now);
+  oscillator.stop(now + duration);
+}
+
+// 띠리리 효과음
+function playStartSound() {
+  if (!$("sound").checked) return;
+
+  playTone(523, 0.12);
+
+  setTimeout(() => playTone(659, 0.12), 120);
+  setTimeout(() => playTone(784, 0.18), 240);
+}
+
+// 딩동 효과음
+function playWinSound() {
+  if (!$("sound").checked) return;
+
+  playTone(784, 0.22, 0.055);
+
+  setTimeout(() => {
+    playTone(1047, 0.35, 0.055);
+  }, 220);
+}
+
+// =====================================
+// 6. 룰렛 그리기
+// =====================================
 
 function drawWheel() {
-
   ctx.clearRect(0, 0, 800, 800);
 
   const slice = TWO_PI / count;
 
   for (let i = 0; i < count; i++) {
-
     const start = angle - Math.PI / 2 + i * slice;
 
     ctx.beginPath();
@@ -425,7 +719,6 @@ function drawWheel() {
     ctx.stroke();
 
     if (menus) {
-
       ctx.save();
 
       ctx.translate(400, 400);
@@ -434,15 +727,13 @@ function drawWheel() {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      ctx.fillStyle = "#344054";
+      ctx.fillStyle = excluded.has(i)
+        ? "#8b95a5"
+        : "#344054";
 
-      let fontSize = 35;
-
-      if (count >= 9) {
-        fontSize = 23;
-      } else if (count >= 7) {
-        fontSize = 28;
-      }
+      const fontSize =
+        count >= 9 ? 23 :
+        count >= 7 ? 28 : 35;
 
       ctx.font = "bold " + fontSize + "px Arial";
 
@@ -454,6 +745,25 @@ function drawWheel() {
       );
 
       ctx.restore();
+
+      // 제외 메뉴는 흐리게 표시
+      if (excluded.has(i)) {
+        ctx.beginPath();
+        ctx.moveTo(400, 400);
+
+        ctx.arc(
+          400,
+          400,
+          375,
+          start,
+          start + slice
+        );
+
+        ctx.closePath();
+
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.fill();
+      }
     }
   }
 
@@ -464,26 +774,24 @@ function drawWheel() {
   ctx.fill();
 }
 
-// ==========================
-// 메뉴 입력창 만들기
-// ==========================
+// =====================================
+// 7. 직접 메뉴 입력
+// =====================================
 
 function createInputs() {
+  const container = $("inputs");
+  container.replaceChildren();
 
-  const container = document.getElementById("inputs");
-
-  container.innerHTML = "";
-
-  document.getElementById("entryTitle").textContent =
+  $("entryTitle").textContent =
     "원하는 메뉴 " + count + "개 입력";
 
   for (let i = 0; i < count; i++) {
-
     const input = document.createElement("input");
 
     input.type = "text";
     input.maxLength = 20;
     input.placeholder = (i + 1) + "번 메뉴";
+
     input.setAttribute(
       "aria-label",
       (i + 1) + "번 메뉴"
@@ -493,43 +801,35 @@ function createInputs() {
   }
 }
 
-// ==========================
-// 직접 등록
-// ==========================
-
-function openManual() {
-
+$("manualButton").addEventListener("click", () => {
   if (spinning) return;
 
-  const entry = document.getElementById("entry");
+  $("entry").hidden = !$("entry").hidden;
 
-  entry.hidden = !entry.hidden;
-
-  if (!entry.hidden) {
+  if (!$("entry").hidden) {
     createInputs();
-    entry.querySelector("input").focus();
+    $("inputs").querySelector("input").focus();
   }
-}
+});
 
-function saveMenus() {
-
+$("saveButton").addEventListener("click", () => {
   if (spinning) return;
 
-  const inputs = document.querySelectorAll("#inputs input");
+  const list = Array.from(
+    $("inputs").querySelectorAll("input")
+  ).map(input => input.value.trim());
 
-  const list = Array.from(inputs).map(
-    input => input.value.trim()
-  );
-
-  const error = document.getElementById("error");
-
-  if (list.some(menu => menu === "")) {
-    error.textContent = "모든 메뉴를 입력해 주세요!";
+  if (list.length !== count || list.some(x => !x)) {
+    $("inputError").textContent =
+      "모든 메뉴를 입력해 주세요.";
     return;
   }
 
-  if (new Set(list).size !== count) {
-    error.textContent = "중복되지 않는 메뉴를 입력해 주세요!";
+  const normalized = list.map(x => x.toLowerCase());
+
+  if (new Set(normalized).size !== count) {
+    $("inputError").textContent =
+      "중복되지 않는 메뉴를 입력해 주세요.";
     return;
   }
 
@@ -537,20 +837,18 @@ function saveMenus() {
 
   result.textContent =
     "✅ 메뉴 " + count + "개 등록 완료!";
-}
+});
 
-// ==========================
-// 자동 추천
-// ==========================
+// =====================================
+// 8. 메뉴 자동 추천
+// =====================================
 
-function autoRecommend() {
-
+$("autoButton").addEventListener("click", () => {
   if (spinning) return;
 
   const shuffled = [...foodPool];
 
   for (let i = shuffled.length - 1; i > 0; i--) {
-
     const j = Math.floor(Math.random() * (i + 1));
 
     [shuffled[i], shuffled[j]] =
@@ -561,37 +859,86 @@ function autoRecommend() {
 
   result.textContent =
     "✨ 새로운 메뉴 " + count + "개를 추천했어요!";
-}
+});
 
-// ==========================
-// 메뉴 적용
-// ==========================
+// =====================================
+// 9. 메뉴 적용 및 제외
+// =====================================
 
 function applyMenus(list) {
-
   menus = list;
+  excluded.clear();
   angle = 0;
 
-  document.getElementById("entry").hidden = true;
-  document.getElementById("error").textContent = "";
+  $("entry").hidden = true;
+  $("inputError").textContent = "";
+  $("excludeSection").hidden = false;
+  $("mapSection").hidden = true;
 
   spinButton.disabled = false;
 
+  renderMenuList();
   drawWheel();
 }
 
-// ==========================
-// 룰렛 초기화
-// ==========================
+function renderMenuList() {
+  const container = $("menuList");
+  container.replaceChildren();
+
+  menus.forEach((menu, index) => {
+    const label = document.createElement("label");
+    label.className = "menu-item";
+
+    if (excluded.has(index)) {
+      label.classList.add("excluded");
+    }
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = excluded.has(index);
+
+    const text = document.createElement("span");
+    text.textContent = menu;
+
+    checkbox.addEventListener("change", () => {
+      if (spinning) return;
+
+      if (checkbox.checked) {
+        excluded.add(index);
+      } else {
+        excluded.delete(index);
+      }
+
+      renderMenuList();
+      drawWheel();
+    });
+
+    label.append(checkbox, text);
+    container.appendChild(label);
+  });
+
+  const remaining = count - excluded.size;
+
+  $("remaining").textContent =
+    "당첨 가능한 메뉴: " + remaining + "개";
+
+  spinButton.disabled = remaining === 0;
+}
+
+// =====================================
+// 10. 룰렛 초기화
+// =====================================
 
 function resetWheel() {
-
   menus = null;
+  excluded.clear();
   angle = 0;
 
   spinButton.disabled = true;
 
-  document.getElementById("entry").hidden = true;
+  $("entry").hidden = true;
+  $("excludeSection").hidden = true;
+  $("mapSection").hidden = true;
 
   result.textContent =
     "먼저 메뉴를 등록하거나 자동 추천받아 주세요!";
@@ -600,32 +947,47 @@ function resetWheel() {
   drawWheel();
 }
 
-// ==========================
-// 룰렛 회전
-// ==========================
+// =====================================
+// 11. 룰렛 회전
+// =====================================
+
+$("spinButton").addEventListener("click", spin);
 
 function spin() {
-
   if (spinning || !menus) return;
+
+  const available = [];
+
+  for (let i = 0; i < count; i++) {
+    if (!excluded.has(i)) {
+      available.push(i);
+    }
+  }
+
+  if (available.length === 0) return;
 
   spinning = true;
 
   spinButton.disabled = true;
-
-  document.getElementById("manualButton").disabled = true;
-  document.getElementById("autoButton").disabled = true;
-  document.getElementById("saveButton").disabled = true;
-
+  $("manualButton").disabled = true;
+  $("autoButton").disabled = true;
+  $("saveButton").disabled = true;
   countSelect.disabled = true;
+
+  // 회전 중 제외 메뉴 변경 방지
+  $("menuList")
+    .querySelectorAll("input")
+    .forEach(input => input.disabled = true);
 
   result.textContent = "🎡 룰렛이 돌아갑니다!";
 
-  playTone(520, 0.12);
+  playStartSound();
+
+  const selected = available[
+    Math.floor(Math.random() * available.length)
+  ];
 
   const slice = TWO_PI / count;
-
-  // 모든 메뉴가 동일한 확률로 선택됨
-  const selected = Math.floor(Math.random() * count);
 
   const current =
     ((angle % TWO_PI) + TWO_PI) % TWO_PI;
@@ -635,7 +997,7 @@ function spin() {
     % TWO_PI;
 
   const extra =
-    ((desired - current + TWO_PI) % TWO_PI);
+    (desired - current + TWO_PI) % TWO_PI;
 
   const totalRotation = TWO_PI * 5 + extra;
 
@@ -643,10 +1005,7 @@ function spin() {
   const startTime = performance.now();
   const duration = 4200;
 
-  let lastTick = -1;
-
   function animate(now) {
-
     const progress = Math.min(
       (now - startTime) / duration,
       1
@@ -658,61 +1017,201 @@ function spin() {
 
     drawWheel();
 
-    // 회전 효과음
-    const tick = Math.floor(
-      (angle - startAngle) / slice
-    );
-
-    if (tick !== lastTick) {
-      lastTick = tick;
-
-      if (progress < 0.95) {
-        playTone(650, 0.035, 0.015);
-      }
-    }
-
     if (progress < 1) {
-
       requestAnimationFrame(animate);
-
-    } else {
-
-      angle =
-        ((angle % TWO_PI) + TWO_PI) % TWO_PI;
-
-      drawWheel();
-
-      result.textContent =
-        "🎉 오늘 저녁은 " + menus[selected] + "!";
-
-      // 당첨 효과음
-      playTone(660, 0.18, 0.055);
-
-      setTimeout(function() {
-        playTone(880, 0.25, 0.055);
-      }, 170);
-
-      spinning = false;
-
-      spinButton.disabled = false;
-
-      document.getElementById("manualButton").disabled = false;
-      document.getElementById("autoButton").disabled = false;
-      document.getElementById("saveButton").disabled = false;
-
-      countSelect.disabled = false;
+      return;
     }
+
+    angle =
+      ((angle % TWO_PI) + TWO_PI) % TWO_PI;
+
+    drawWheel();
+
+    const winner = menus[selected];
+
+    result.textContent =
+      "🎉 오늘 저녁은 " + winner + "!";
+
+    playWinSound();
+
+    addHistory(winner);
+    updateMaps(winner);
+
+    spinning = false;
+
+    spinButton.disabled = false;
+    $("manualButton").disabled = false;
+    $("autoButton").disabled = false;
+    $("saveButton").disabled = false;
+    countSelect.disabled = false;
+
+    renderMenuList();
   }
 
   requestAnimationFrame(animate);
 }
 
-// ==========================
-// 최초 실행
-// ==========================
+// =====================================
+// 12. 광주 맛집 지도 연결
+// =====================================
+
+function updateMaps(menu) {
+  const query = "광주광역시 " + menu + " 맛집";
+  const encoded = encodeURIComponent(query);
+
+  $("mapSection").hidden = false;
+
+  $("mapDescription").textContent =
+    "🍽️ " + menu + " 맛집을 광주광역시에서 찾아보세요!";
+
+  $("naverMap").href =
+    "https://map.naver.com/p/search/" + encoded;
+
+  $("googleMap").href =
+    "https://www.google.com/maps/search/?api=1&query="
+    + encoded;
+}
+
+// =====================================
+// 13. 최근 5번 결과 저장
+// =====================================
+
+function loadHistory() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(HISTORY_KEY) || "[]"
+    );
+
+    if (!Array.isArray(saved)) return [];
+
+    return saved
+      .filter(item =>
+        item &&
+        typeof item.menu === "string" &&
+        typeof item.time === "string"
+      )
+      .slice(0, 5);
+
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory() {
+  try {
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify(history)
+    );
+  } catch {
+    // 저장이 제한된 환경에서는 현재 화면에만 유지
+  }
+}
+
+function addHistory(menu) {
+  history.unshift({
+    menu: menu,
+    time: new Date().toISOString()
+  });
+
+  history = history.slice(0, 5);
+
+  saveHistory();
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = $("historyList");
+  list.replaceChildren();
+
+  if (history.length === 0) {
+    const li = document.createElement("li");
+    li.textContent = "아직 당첨 기록이 없습니다.";
+    list.appendChild(li);
+    return;
+  }
+
+  history.forEach((item, index) => {
+    const li = document.createElement("li");
+
+    const date = new Date(item.time);
+    const time = Number.isNaN(date.getTime())
+      ? ""
+      : date.toLocaleString("ko-KR");
+
+    li.textContent =
+      (index + 1) + ". " + item.menu + " · " + time;
+
+    list.appendChild(li);
+  });
+}
+
+$("clearHistory").addEventListener("click", () => {
+  history = [];
+  saveHistory();
+  renderHistory();
+});
+
+// =====================================
+// 14. 식사 비용 1/n 계산기
+// =====================================
+
+$("calculateButton").addEventListener("click", calculate);
+
+function calculate() {
+  const amountText = $("totalAmount").value.trim();
+  const peopleText = $("peopleCount").value.trim();
+
+  const amount = Number(amountText);
+  const people = Number(peopleText);
+
+  const output = $("calcResult");
+
+  if (
+    amountText === "" ||
+    peopleText === "" ||
+    !Number.isSafeInteger(amount) ||
+    amount < 0 ||
+    !Number.isSafeInteger(people) ||
+    people < 1
+  ) {
+    output.textContent =
+      "올바른 금액과 인원을 입력해 주세요.";
+    return;
+  }
+
+  const perPerson = Math.floor(amount / people);
+  const remainder = amount % people;
+
+  output.replaceChildren();
+
+  const main = document.createElement("div");
+
+  main.textContent =
+    "1인당 " + perPerson.toLocaleString("ko-KR") + "원";
+
+  output.appendChild(main);
+
+  if (remainder > 0) {
+    const detail = document.createElement("p");
+    detail.className = "hint";
+
+    detail.textContent =
+      "남은 " + remainder.toLocaleString("ko-KR") +
+      "원은 " + remainder +
+      "명이 1원씩 추가 부담하면 정확히 정산됩니다.";
+
+    output.appendChild(detail);
+  }
+}
+
+// =====================================
+// 15. 최초 실행
+// =====================================
 
 createInputs();
 drawWheel();
+renderHistory();
 
 </script>
 
