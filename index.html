@@ -19,9 +19,9 @@ body {
 }
 
 .container {
-  max-width: 650px;
+  max-width: 1400px;
   margin: auto;
-  padding: 25px 16px 50px;
+  padding: 25px 20px 45px;
 }
 
 header {
@@ -31,7 +31,7 @@ header {
 
 h1 {
   font-size: 30px;
-  margin-bottom: 10px;
+  margin: 0 0 10px;
 }
 
 .subtitle {
@@ -39,17 +39,49 @@ h1 {
   font-size: 14px;
 }
 
+/* PC 좌우 2단 레이아웃 */
+.main-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.left-column,
+.right-column {
+  min-width: 0;
+}
+
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .card {
   background: white;
+  border: 1px solid #f0e8e5;
   border-radius: 20px;
   padding: 22px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.045);
+}
+
+.left-column .card {
   margin-bottom: 20px;
-  box-shadow: 0 5px 20px rgba(0,0,0,0.045);
+}
+
+.right-column .card {
+  margin-bottom: 0;
 }
 
 h2 {
   font-size: 19px;
-  margin-top: 0;
+  margin: 0 0 16px;
+}
+
+.right-column h2 {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #edf0f2;
 }
 
 .controls {
@@ -115,7 +147,8 @@ a:focus-visible {
 
 .wheel-container {
   position: relative;
-  max-width: 390px;
+  width: 100%;
+  max-width: 420px;
   margin: 30px auto;
 }
 
@@ -183,7 +216,10 @@ canvas {
   font-size: 23px;
   font-weight: bold;
   color: #c34f61;
-  margin: 22px 0;
+  background: #fff1e9;
+  padding: 16px;
+  border-radius: 14px;
+  margin: 22px 0 0;
   min-height: 35px;
   overflow-wrap: anywhere;
 }
@@ -272,8 +308,37 @@ canvas {
   text-align: center;
 }
 
+footer {
+  margin-top: 24px;
+}
+
 [hidden] {
   display: none !important;
+}
+
+/* 모바일 및 태블릿 */
+@media (max-width: 899px) {
+  .container {
+    max-width: 650px;
+    padding: 25px 16px 45px;
+  }
+
+  .main-layout {
+    display: block;
+  }
+
+  .left-column .card,
+  .right-column .card {
+    margin-bottom: 20px;
+  }
+
+  .right-column {
+    display: block;
+  }
+
+  .wheel-container {
+    max-width: 390px;
+  }
 }
 
 @media (max-width: 420px) {
@@ -307,201 +372,218 @@ canvas {
   </p>
 </header>
 
-<!-- 룰렛 -->
-<section class="card">
+<div class="main-layout">
 
-  <div class="controls">
+  <!-- ==========================
+       왼쪽: 룰렛 영역
+  ========================== -->
+  <main class="left-column">
 
-    <label for="count">
-      <strong>🎡 룰렛 칸 수</strong>
-    </label>
+    <section class="card">
 
-    <select id="count"></select>
+      <div class="controls">
 
-    <label>
-      <input type="checkbox" id="sound" checked>
-      🔊 효과음
-    </label>
+        <label for="count">
+          <strong>🎡 룰렛 칸 수</strong>
+        </label>
 
-  </div>
+        <select id="count"></select>
 
-  <div class="wheel-container">
-    <div class="pointer">▼</div>
+        <label>
+          <input type="checkbox" id="sound" checked>
+          🔊 효과음
+        </label>
 
-    <canvas
-      id="wheel"
-      width="800"
-      height="800"
-      role="img"
-      aria-label="저녁 메뉴 룰렛">
-    </canvas>
-  </div>
+      </div>
 
-  <div class="controls">
+      <div class="wheel-container">
+        <div class="pointer">▼</div>
 
-    <button
-      type="button"
-      class="secondary"
-      id="manualButton">
-      ✏️ 메뉴 직접 등록
-    </button>
+        <canvas
+          id="wheel"
+          width="800"
+          height="800"
+          role="img"
+          aria-label="저녁 메뉴 룰렛">
+        </canvas>
+      </div>
 
-    <button
-      type="button"
-      class="secondary"
-      id="autoButton">
-      🎲 메뉴 자동 추천
-    </button>
+      <div class="controls">
 
-  </div>
+        <button
+          type="button"
+          class="secondary"
+          id="manualButton">
+          ✏️ 메뉴 직접 등록
+        </button>
 
-  <!-- 직접 입력 -->
-  <div id="entry" hidden>
+        <button
+          type="button"
+          class="secondary"
+          id="autoButton">
+          🎲 메뉴 자동 추천
+        </button>
 
-    <h2 id="entryTitle">메뉴 입력</h2>
+      </div>
 
-    <div class="menu-inputs" id="inputs"></div>
+      <!-- 직접 입력 -->
+      <div id="entry" hidden>
 
-    <p class="error" id="inputError" aria-live="polite"></p>
+        <h2 id="entryTitle">메뉴 입력</h2>
 
-    <div class="center">
-      <button type="button" id="saveButton">
-        ✅ 메뉴 등록 완료
+        <div class="menu-inputs" id="inputs"></div>
+
+        <p class="error" id="inputError" aria-live="polite"></p>
+
+        <div class="center">
+          <button type="button" id="saveButton">
+            ✅ 메뉴 등록 완료
+          </button>
+        </div>
+
+      </div>
+
+      <!-- 메뉴 제외 -->
+      <div id="excludeSection" hidden>
+
+        <h2>🚫 이건 싫어!</h2>
+
+        <p class="hint">
+          먹고 싶지 않은 메뉴를 체크하세요.
+          체크한 음식은 당첨되지 않습니다.
+        </p>
+
+        <div class="menu-list" id="menuList"></div>
+
+        <p class="hint" id="remaining"></p>
+
+      </div>
+
+      <div class="controls">
+        <button type="button" id="spinButton" disabled>
+          🎡 룰렛 돌리기!
+        </button>
+      </div>
+
+      <div
+        class="result"
+        id="result"
+        aria-live="polite">
+        먼저 메뉴를 등록하거나 자동 추천받아 주세요!
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==========================
+       오른쪽: 부가 기능 영역
+  ========================== -->
+  <aside class="right-column">
+
+    <!-- 광주 맛집 지도 -->
+    <section class="card" id="mapSection" hidden>
+
+      <h2>📍 광주 맛집 찾기</h2>
+
+      <p id="mapDescription" class="hint"></p>
+
+      <div class="map-buttons">
+
+        <a
+          id="naverMap"
+          class="map-link naver"
+          target="_blank"
+          rel="noopener noreferrer">
+          네이버 지도
+        </a>
+
+        <a
+          id="googleMap"
+          class="map-link google"
+          target="_blank"
+          rel="noopener noreferrer">
+          구글 지도
+        </a>
+
+      </div>
+
+      <p class="hint">
+        광주광역시를 기준으로 검색합니다.
+        실제 음식점 정보는 지도 서비스에서 확인하세요.
+      </p>
+
+    </section>
+
+    <!-- 최근 기록 -->
+    <section class="card">
+
+      <h2>🕒 최근 당첨 결과</h2>
+
+      <p class="hint">
+        최근 5번의 결과를 이 브라우저에 저장합니다.
+      </p>
+
+      <ul class="history-list" id="historyList"></ul>
+
+      <button
+        type="button"
+        class="small-button secondary"
+        id="clearHistory">
+        기록 삭제
       </button>
-    </div>
 
-  </div>
+    </section>
 
-  <!-- 메뉴 제외 -->
-  <div id="excludeSection" hidden>
+    <!-- 1/n 계산기 -->
+    <section class="card">
 
-    <h2>🚫 이건 싫어!</h2>
+      <h2>💰 식사 비용 1/n 계산기</h2>
 
-    <p class="hint">
-      먹고 싶지 않은 메뉴를 체크하세요.
-      체크한 음식은 당첨되지 않습니다.
-    </p>
+      <div class="calculator">
 
-    <div class="menu-list" id="menuList"></div>
+        <label for="totalAmount">
+          총 식사 금액 (원)
 
-    <p class="hint" id="remaining"></p>
+          <input
+            type="number"
+            id="totalAmount"
+            min="0"
+            step="1"
+            placeholder="예: 58000">
+        </label>
 
-  </div>
+        <label for="peopleCount">
+          식사 인원 (명)
 
-  <div class="controls">
-    <button type="button" id="spinButton" disabled>
-      🎡 룰렛 돌리기!
-    </button>
-  </div>
+          <input
+            type="number"
+            id="peopleCount"
+            min="1"
+            step="1"
+            placeholder="예: 4">
+        </label>
 
-  <div
-    class="result"
-    id="result"
-    aria-live="polite">
-    먼저 메뉴를 등록하거나 자동 추천받아 주세요!
-  </div>
+      </div>
 
-</section>
+      <div class="controls">
+        <button type="button" id="calculateButton">
+          1/n 계산하기
+        </button>
+      </div>
 
-<!-- 지도 -->
-<section class="card" id="mapSection" hidden>
+      <div
+        class="calc-result"
+        id="calcResult"
+        aria-live="polite">
+        금액과 인원을 입력해 주세요.
+      </div>
 
-  <h2>📍 광주 맛집 찾기</h2>
+    </section>
 
-  <p id="mapDescription" class="hint"></p>
+  </aside>
 
-  <div class="map-buttons">
-
-    <a
-      id="naverMap"
-      class="map-link naver"
-      target="_blank"
-      rel="noopener noreferrer">
-      네이버 지도
-    </a>
-
-    <a
-      id="googleMap"
-      class="map-link google"
-      target="_blank"
-      rel="noopener noreferrer">
-      구글 지도
-    </a>
-
-  </div>
-
-  <p class="hint">
-    광주광역시를 기준으로 검색합니다.
-    실제 음식점 정보는 지도 서비스에서 확인하세요.
-  </p>
-
-</section>
-
-<!-- 최근 기록 -->
-<section class="card">
-
-  <h2>🕒 최근 당첨 결과</h2>
-
-  <p class="hint">
-    최근 5번의 결과를 이 브라우저에 저장합니다.
-  </p>
-
-  <ul class="history-list" id="historyList"></ul>
-
-  <button
-    type="button"
-    class="small-button secondary"
-    id="clearHistory">
-    기록 삭제
-  </button>
-
-</section>
-
-<!-- 계산기 -->
-<section class="card">
-
-  <h2>💰 식사 비용 1/n 계산기</h2>
-
-  <div class="calculator">
-
-    <label for="totalAmount">
-      총 식사 금액 (원)
-
-      <input
-        type="number"
-        id="totalAmount"
-        min="0"
-        step="1"
-        placeholder="예: 58000">
-    </label>
-
-    <label for="peopleCount">
-      식사 인원 (명)
-
-      <input
-        type="number"
-        id="peopleCount"
-        min="1"
-        step="1"
-        placeholder="예: 4">
-    </label>
-
-  </div>
-
-  <div class="controls">
-    <button type="button" id="calculateButton">
-      1/n 계산하기
-    </button>
-  </div>
-
-  <div
-    class="calc-result"
-    id="calcResult"
-    aria-live="polite">
-    금액과 인원을 입력해 주세요.
-  </div>
-
-</section>
+</div>
 
 <footer class="center hint">
   오늘 저녁도 맛있게 드세요! 🍕
@@ -665,7 +747,6 @@ function playTone(frequency, duration, volume = 0.035) {
   oscillator.stop(now + duration);
 }
 
-// 띠리리 효과음
 function playStartSound() {
   if (!$("sound").checked) return;
 
@@ -675,7 +756,6 @@ function playStartSound() {
   setTimeout(() => playTone(784, 0.18), 240);
 }
 
-// 딩동 효과음
 function playWinSound() {
   if (!$("sound").checked) return;
 
@@ -746,7 +826,6 @@ function drawWheel() {
 
       ctx.restore();
 
-      // 제외 메뉴는 흐리게 표시
       if (excluded.has(i)) {
         ctx.beginPath();
         ctx.moveTo(400, 400);
@@ -974,7 +1053,6 @@ function spin() {
   $("saveButton").disabled = true;
   countSelect.disabled = true;
 
-  // 회전 중 제외 메뉴 변경 방지
   $("menuList")
     .querySelectorAll("input")
     .forEach(input => input.disabled = true);
@@ -1039,7 +1117,6 @@ function spin() {
 
     spinning = false;
 
-    spinButton.disabled = false;
     $("manualButton").disabled = false;
     $("autoButton").disabled = false;
     $("saveButton").disabled = false;
@@ -1104,7 +1181,7 @@ function saveHistory() {
       JSON.stringify(history)
     );
   } catch {
-    // 저장이 제한된 환경에서는 현재 화면에만 유지
+    // 저장 제한 환경에서는 현재 화면에만 유지
   }
 }
 
