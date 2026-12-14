@@ -90,8 +90,6 @@
 
 ## 🌐 웹사이트 접속
 
-아래 주소를 실제 GitHub Pages 주소로 변경하세요.
-
 https://do-ara.github.io/dinner-roulette/
 
 ## 📌 참고 사항
