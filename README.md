@@ -98,4 +98,3 @@ https://do-ara.github.io/dinner-roulette/
 - 맛집 검색은 외부 지도 서비스로 연결됩니다.
 - 최근 결과는 브라우저별로 저장됩니다.
 - 회원가입 없이 사용할 수 있습니다.
-- GitHub Pages와 Azure Static Web Apps에서 배포할 수 있습니다.
